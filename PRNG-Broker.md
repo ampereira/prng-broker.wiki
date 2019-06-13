@@ -30,4 +30,41 @@ The PRNG algorithm and implementation is identified as follows:
 * **CURAND**: uses the Mersenne Twister algorithm available in the cuRAND CUDA library, coupled with the Box-Muller algorithm for Gaussian distributions. It uses a similar dual-buffer approach, where a buffer of PRNs is filled in the GPU device while the consumer threads use the buffer on the multicore memory. This is the most computationally efficient implementation for servers with accelerator devices.
 * **KNC**: uses the same approach as in **CURAND**, resorting to the MKL implementation of the PRNG, but it is oriented to the Intel co-processor Xeon Phi Knights Corner.
 
+Alternative generation strategies and data structures are available in the library but not through this API. Currently, these functionalities are either under testing or only suited for advanced users.
+
 # A Small Example
+
+The PRNG-Broker API replaces calls to traditional PRNGs to an access to the PRN buffers, hiding from the user the buffers implementation and PRNG parallelization. It requires a single step initialisation to use a default configuration, which can be further tuned.
+
+`PseudoRandomGenerator rnd;`
+
+`void some_function () {`
+    `// ... some code ...`
+    `val1 = rnd.gauss(this_thread_id);`
+    `// ...`
+    `val2 = rnd.uniform(this_thread_id);`
+`}`
+
+`int main (void) {`
+    `// ... PRNG-Broker initialisation ...`
+    
+    `// This can be any of the supported generators (optional)`
+    `rnd.setGenerator(CURAND);`
+    
+    `// Sets the seed / a set of pre-computed parameters provided`
+    `// by the libraries (optional)`
+    `rnd.setSeed(0);`
+    
+    `// Avg and stddev if a Gaussian distribution is required`
+    `rnd.initialize(0.0, 0.02);  `
+	
+    `// Amount of computing threads in the user code`
+    `rnd.init(num_processing_threads);   `
+
+    `// ... User code ...`
+	
+    `// ... PRNG-Broker cleanup ...`
+    `rnd.shutdown();`
+`}`
+
+Multiple instances of `PseudoRandomGenerator` can be initialized with different parameters and with different PRNG algorithms.
