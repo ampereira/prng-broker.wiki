@@ -14,6 +14,18 @@ The key features of the current PRNG-Broker are summarised as follows:
 
 # Installation
 
+PRNG-Broker is installed by executing the `install.sh` script on the root directory. This script receives two arguments: the directory in which the BOOST library, a mandatory dependency, is installed, and the directory in which PRNG-Broker will be installed. If the latter argument is omitted, the library is installed in its current directory. A sample installation could be:
+
+`./install.sh /boost/directory/ /directory/to/install/PRNGM`
+
+The libraries to be used with PRNG-Broker must be indicated to the installer, before executing the `install.sh` script, through the use of environment variables characterized by the `PRNGM_` prefix, as follows:
+* `INTEL`: enables compilation with the Intel Compiler and the use of the MKL PRNGs;
+* `ROOT`: enables the use of ROOT PRNGs;
+* `KNC`: enables the use of the Knights Corner devices; must be used in conjunction with `INTEL` for the best results;
+* `GPU`: enables the use of the cuRAND PRNGs.
+
+PCG and STL generators are installed by default. For instance, to install with GPU compatibility the command `export PRNGM_GPU=yes` should be executed.
+
 # API
 
 The PRNG-Broker interfaces with a set of libraries to use efficient and statistically tested implementations of PRNGs and distribution transformations for various computing devices. These libraries are linked to PRNG-Broker during the installation process to use multicore, manycore, and GPU devices. Currently, PRNG-Broker supports a set of PRNG implementations, based on the Mersenne Twister algorithm, from ROOT, Intel MKL, GNU STL, PCG (for other generators than Mersenne Twister) and NVidia cuRAND.
