@@ -16,4 +16,18 @@ The key features of the current PRNG-Broker are summarised as follows:
 
 # API
 
+The PRNG-Broker interfaces with a set of libraries to use efficient and statistically tested implementations of PRNGs and distribution transformations for various computing devices. These libraries are linked to PRNG-Broker during the installation process to use multicore, manycore, and GPU devices. Currently, PRNG-Broker supports a set of PRNG implementations, based on the Mersenne Twister algorithm, from ROOT, Intel MKL, GNU STL, PCG (for other generators than Mersenne Twister) and NVidia cuRAND.
+
+The PRNG algorithm and implementation is identified as follows:
+* **TRandom**: uses the Mersenne Twister implementation available in the ROOT library. 
+* **MKL**: uses the Mersenne Twister implementation available at MKL to generate a single value at a time to fill the buffers; if a Gaussian distribution is required this implementation uses the Box-Muller algorithm; MKL transparently provides multiple PRN streams to be used in a parallel multithreaded environment; not computationally efficient and only provided for compatibility with older MKL versions.
+* **MKLA1**: uses the Mersenne Twister implementation available at MKL to generate one of the buffers of the dual-buffer for PRNs; if a Gaussian distribution is required this implementation uses the Box-Muller algorithm; this is the most computationally efficient implementation for servers with only multicore devices.
+* **MKLA2**: similar to **MKLA1**, but each consumer thread has allocated a private subset of a single PRN buffer; may be computationally efficient in very specific scenarios.
+* **MKLA3**: uses the same algorithms as **MKLA1** but implements a single PRN lockfree queue, where the producer pushes batches of PRNs when the amount of PRNs in the queue is lower than a given threshold, and the consumers simultaneously pop PRNs whenever necessary; may be computationally efficient in very specific scenarios.
+* **MKLETH**: uses the same approach as **MKLA1** but offloads the PRNG to multicore or Knights Landing manycore servers over an interconnection supported by MPI; it uses, by default, an Ethernet interconnection.
+* **STL**: uses the Mersenne Twister implementation available on the STL C++ library to generate a single PRN without resorting to any buffers; it is provided for compatibility.
+* **PCG**: uses the _XSL_RR_RR_ PRNG available in the PCG family of PRNGs.
+* **CURAND**: uses the Mersenne Twister algorithm available in the cuRAND CUDA library, coupled with the Box-Muller algorithm for Gaussian distributions. It uses a similar dual-buffer approach, where a buffer of PRNs is filled in the GPU device while the consumer threads use the buffer on the multicore memory. This is the most computationally efficient implementation for servers with accelerator devices.
+* **KNC**: uses the same approach as in **CURAND**, resorting to the MKL implementation of the PRNG, but it is oriented to the Intel co-processor Xeon Phi Knights Corner.
+
 # A Small Example
